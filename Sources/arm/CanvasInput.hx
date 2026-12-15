@@ -16,6 +16,7 @@ import iron.system.Input.Mouse;
 
 import koui.Koui;
 import koui.elements.Element;
+import koui.elements.Panel;
 import koui.elements.layouts.AnchorPane;
 import koui.elements.layouts.GridLayout;
 import koui.elements.layouts.Layout.Anchor;
@@ -138,12 +139,17 @@ class CanvasInput {
 		// Handles win over the elements under them
 		if (startResize(mouse)) return;
 
-		var clickedElement: Element = viewport.getElementAt(Std.int(mouse.x), Std.int(mouse.y));
+		var clickedElement: Element = viewport.getElementAt(Std.int(mouse.x), Std.int(mouse.y));	// it sits in instead, so the parent can be dragged around
 		var keyboard: Keyboard = Input.getKeyboard();
 		var toggle: Bool = keyboard.down("control");
 		var additive: Bool = keyboard.down("shift");
 
 		if (clickedElement != null) {
+			if (clickedElement is Panel) {
+				var parent: Element = HierarchyUtils.getParentElement(clickedElement);
+				clickedElement = parent;
+			}
+
 			// Ctrl toggles and Shift adds to the selection; neither starts a drag
 			if (toggle || additive) {
 				toggle ? Selection.toggle(clickedElement) : Selection.add(clickedElement);
